@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Curo palette — sampled directly from the live build at curo-app-two.vercel.app.
+     Moss green (lysine) vs clay (arginine). Every band color is always paired with
+     a text label, so nothing relies on hue alone. */
+  --ink: #29261f;
+  --ink-soft: #3d3931;
+  --paper: #f4f1e7;
+  --paper-deep: #d2cab0;
+  --surface: #fefdfb;
+  --surface-warm: #f9f5ec;
+  --line: #e7dfcc;
+  --line-soft: #efe8d8;
+
+  --moss: #5d6b4b;          /* lysine, primary */
+  --moss-mid: #526142;      /* hero cards */
+  --moss-deep: #435139;     /* gradient end */
+  --moss-light: #727e63;
+  --moss-tint: #eff2e5;     /* chips */
+  --moss-on: #d9dfcb;       /* muted text on moss */
+
+  --clay: #be7c58;          /* arginine, secondary */
+  --clay-light: #c48766;
+  --clay-deep: #a9663f;
+  --clay-tint: #f7ebe2;
+
+  --sand: #b0a171;          /* balanced band */
+  --gold: #877a44;          /* zinc / foundation accent */
+
+  --muted: #746d5d;
+  --muted-soft: #9d977d;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-dmsans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Motion — respected only when the user hasn't asked to reduce it. */
+@keyframes curoSlideUp {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes curoFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes curoSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.slide-up {
+  animation: curoSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fade-in {
+  animation: curoFadeIn 0.22s ease-out;
+}
+.spin {
+  animation: curoSpin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-up,
+  .fade-in,
+  .spin {
+    animation: none !important;
+  }
+}
+
+/* Keyboard focus should always be visible. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+}
+
+input[type="range"] {
+  accent-color: var(--moss);
+}
