@@ -343,6 +343,11 @@ export default function CuroApp() {
   const [notifs, setNotifs] = usePersistentState("curo.notifs.v3", SEED_NOTIFS);
   const [notifPrefs, setNotifPrefs] = usePersistentState("curo.notifPrefs.v3", { foundation: true, trials: true, talks: true, community: true, newsletter: false });
 
+  // Water tracking — glasses per day, resets daily
+  const [water, setWater] = usePersistentState("curo.water.v3", { date: "", glasses: 0 });
+  const waterToday = water.date === todayKey() ? water.glasses : 0;
+  const logWater = (n) => setWater({ date: todayKey(), glasses: Math.max(0, Math.min(16, (water.date === todayKey() ? water.glasses : 0) + n)) });
+
   const [pickerMeal, setPickerMeal] = useState(null);
   const [detailFood, setDetailFood] = useState(null);
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -453,6 +458,8 @@ export default function CuroApp() {
               mealsByType={mealsByType}
               checkinDone={checkinDone}
               unread={unread}
+              waterToday={waterToday}
+              onWater={logWater}
               onCheckin={() => setCheckinOpen(true)}
               onAddFood={(mt) => setPickerMeal(mt)}
               onRemoveMeal={removeMeal}
@@ -1471,7 +1478,7 @@ function Device({ children }) {
 /* ============================================================
    TRACK
    ============================================================ */
-function LogScreen({ totals, ratio, ratioNum, meals, mealsByType, checkinDone, unread, onCheckin, onAddFood, onRemoveMeal, onTapFood, onSettings, onNotifs }) {
+function LogScreen({ totals, ratio, ratioNum, meals, mealsByType, checkinDone, unread, waterToday, onWater, onCheckin, onAddFood, onRemoveMeal, onTapFood, onSettings, onNotifs }) {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const dateLabel = new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
@@ -1534,6 +1541,9 @@ function LogScreen({ totals, ratio, ratioNum, meals, mealsByType, checkinDone, u
           </p>
         </div>
       </div>
+
+      {/* Water */}
+      <WaterTracker glasses={waterToday} onAdd={() => onWater(1)} onRemove={() => onWater(-1)} />
 
       {/* Meals */}
       <div className="mt-6 flex items-center justify-between">
@@ -2674,6 +2684,60 @@ function MealBlock({ mealType, meals, onAdd, onRemove, onTapFood }) {
             );
           })
         )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   WATER TRACKER
+   ============================================================ */
+function WaterTracker({ glasses, onAdd, onRemove }) {
+  const GOAL = 8;
+  const full = glasses >= GOAL;
+
+  return (
+    <div className="mt-4 rounded-3xl p-5" style={{ background: "var(--surface)", border: `1px solid ${full ? "#cfe6df" : "var(--line)"}` }}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+          <span style={{ fontSize: 22, flexShrink: 0 }}>💧</span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold" style={{ color: "var(--ink)" }}>Water today</p>
+            <p className="text-xs leading-snug" style={{ color: "var(--muted)" }}>Staying hydrated supports your kidneys and overall wellness.</p>
+          </div>
+        </div>
+        <div className="text-right flex-shrink-0 ml-4">
+          <p className="font-display font-semibold" style={{ fontSize: 26, color: full ? "var(--moss)" : "var(--ink)", lineHeight: 1 }}>{glasses}</p>
+          <p className="text-xs" style={{ color: "var(--muted-soft)" }}>of {GOAL}</p>
+        </div>
+      </div>
+
+      {/* Progress dots */}
+      <div className="flex items-center gap-1.5 mt-4">
+        {Array.from({ length: GOAL }).map((_, i) => (
+          <div key={i} className="flex-1 rounded-full transition-all" style={{ height: 8, background: i < glasses ? "var(--moss)" : "var(--line)" }} />
+        ))}
+      </div>
+
+      {/* Controls */}
+      <div className="flex items-center gap-3 mt-4">
+        <button onClick={onRemove} disabled={glasses === 0} aria-label="Remove a glass"
+          className="rounded-2xl flex items-center justify-center font-bold transition-colors"
+          style={{ width: 46, height: 46, background: glasses === 0 ? "var(--surface-warm)" : "var(--moss-tint)", color: glasses === 0 ? "var(--muted-soft)" : "var(--moss)", border: "1px solid var(--line)", fontSize: 22 }}>
+          −
+        </button>
+        <button onClick={onAdd} disabled={glasses >= 16}
+          className="flex-1 rounded-2xl flex items-center justify-center gap-2 font-semibold transition-colors"
+          style={{ height: 46, background: full ? "var(--moss-tint)" : "var(--moss)", color: full ? "var(--moss)" : "#fff", fontSize: 14 }}>
+          💧 {full ? "Goal reached!" : "Add a glass"}
+        </button>
+      </div>
+
+      <div className="flex items-start gap-2 mt-3 pt-3" style={{ borderTop: "1px solid var(--line-soft)" }}>
+        <Info size={12} style={{ color: "var(--muted-soft)", flexShrink: 0, marginTop: 2 }} />
+        <p className="text-xs leading-relaxed" style={{ color: "var(--muted-soft)" }}>
+          If you&apos;re taking prescription antivirals, your prescriber may have specific hydration guidance. Check with them.
+        </p>
       </div>
     </div>
   );
