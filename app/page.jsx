@@ -407,10 +407,19 @@ export default function CuroApp() {
     setCheckinDates([]);
     setPosts([]);
     setNotifs([]);
+    setWater({ date: "", glasses: 0 });
     setCheckin({ date: "", done: false, sleep: 7, stress: 2, prodrome: false });
     setAccount({ email: "", linked: false, appLock: true });
     setIdentity({ mode: "anon", firstName: "", lastName: "", reachable: false });
     setAlias("");
+    setOnboarded(false);
+    setProfileOpen(false);
+    setSettingsOpen(false);
+    setScreen("log");
+  };
+
+  const signOut = () => {
+    // Signs out without deleting data — data stays on device, returns to auth screen.
     setOnboarded(false);
     setProfileOpen(false);
     setSettingsOpen(false);
@@ -505,6 +514,7 @@ export default function CuroApp() {
             onSetIdentity={setIdentity}
             onSetNotifPrefs={setNotifPrefs}
             onSetAccount={setAccount}
+            onSignOut={signOut}
             onReset={resetEverything}
           />
         )}
@@ -590,6 +600,7 @@ export default function CuroApp() {
             onShuffle={() => setAlias(makeAlias())}
             onSetAlias={setAlias}
             onSetIdentity={setIdentity}
+            onSignOut={signOut}
             onSettings={() => { setProfileOpen(false); setSettingsOpen(true); }}
           />
         )}
@@ -984,8 +995,9 @@ function AppHeader({ eyebrow, title, italic, unread, onSettings, onNotifs }) {
 /* ============================================================
    PROFILE — who you are here
    ============================================================ */
-function ProfileScreen({ alias, account, identity, streak, meals, outbreaks, checkinDates, posts, onClose, onShuffle, onSetAlias, onSetIdentity, onSettings }) {
+function ProfileScreen({ alias, account, identity, streak, meals, outbreaks, checkinDates, posts, onClose, onShuffle, onSetAlias, onSetIdentity, onSignOut, onSettings }) {
   const [editing, setEditing] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [draft, setDraft] = useState(alias);
   const uState = usernameState(draft);
 
@@ -1157,6 +1169,28 @@ function ProfileScreen({ alias, account, identity, streak, meals, outbreaks, che
         <p className="text-xs mt-6 text-center leading-relaxed" style={{ color: "var(--muted-soft)" }}>
           General-wellness software. Not a medical device.<br />It doesn&apos;t diagnose, treat, or predict anything.
         </p>
+
+        {/* Sign out */}
+        <div className="mt-5">
+          {!confirmSignOut ? (
+            <button onClick={() => setConfirmSignOut(true)} className="w-full rounded-2xl flex items-center justify-center gap-2" style={{ height: 50, background: "var(--surface)", border: "1px solid var(--line)", color: "var(--moss)", fontSize: 14, fontWeight: 600 }}>
+              Sign out
+            </button>
+          ) : (
+            <div className="rounded-2xl p-4 fade-in" style={{ background: "var(--surface)", border: "1px solid var(--line)" }}>
+              <p className="text-sm font-semibold text-center" style={{ color: "var(--ink)" }}>Sign out?</p>
+              <p className="text-xs mt-1 text-center" style={{ color: "var(--muted)" }}>Your log stays on this device.</p>
+              <div className="flex gap-2 mt-3">
+                <button onClick={() => setConfirmSignOut(false)} className="flex-1 rounded-xl text-sm font-semibold" style={{ height: 44, background: "var(--surface-warm)", border: "1px solid var(--line)", color: "var(--ink-soft)" }}>
+                  Stay
+                </button>
+                <button onClick={onSignOut} className="flex-1 rounded-xl text-sm font-semibold" style={{ height: 44, background: "var(--moss)", color: "#fff" }}>
+                  Sign out
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -1186,8 +1220,9 @@ function Toggle({ on, onClick }) {
 /* ============================================================
    SETTINGS
    ============================================================ */
-function SettingsScreen({ alias, account, identity, notifPrefs, onClose, onProfile, onSetNotifPrefs, onSetAccount, onReset }) {
+function SettingsScreen({ alias, account, identity, notifPrefs, onClose, onProfile, onSetNotifPrefs, onSetAccount, onSignOut, onReset }) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const allOff = Object.values(notifPrefs).every((v) => !v);
 
   return (
